@@ -20,7 +20,8 @@ data class Ticket(
     val tipoBox: TipoBox,
     val tiempoMinutos: Int,
     val montoPagado: Double,
-    val paciente: Paciente
+    val paciente: Paciente,
+    val conCirugia: Boolean = false
 )
 
 open class Box(val numero: Int, val tipoBox: TipoBox) {

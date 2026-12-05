@@ -66,13 +66,23 @@ class SistemaSaludTotal {
 
         try {
             val tarifa = calcularTarifaFinal(box, atencion, minutosUsados)
-            val ticket = Ticket(atencion.codigo, atencion.tipoBox, minutosUsados, tarifa, atencion.paciente)
+            val ticket = Ticket(
+                atencion.codigo,
+                atencion.tipoBox,
+                minutosUsados,
+                tarifa,
+                atencion.paciente,
+                atencion.conCirugia
+            )
             historialTickets.add(ticket)
 
             box.atencionActual = null
             box.estado = EstadoBox.Libre
 
-            println("Salida completada. Ticket emitido para código $codigo. Total a pagar: $$tarifa.")
+            val detalleCirugia = if (atencion.tipoBox == TipoBox.Urgencia) {
+                if (atencion.conCirugia) " (con cirugía)" else " (sin cirugía)"
+            } else ""
+            println("Salida completada. Ticket emitido para código $codigo$detalleCirugia. Total a pagar: $${"%.0f".format(tarifa)}.")
         } catch (e: IllegalArgumentException) {
             println("Error procesando salida: ${e.message}")
             box.estado = EstadoBox.Ocupado(codigo)
@@ -101,7 +111,10 @@ class SistemaSaludTotal {
     fun mostrarReporteCierre() {
         println("=== REPORTE DE CIERRE DE TURNO ===")
         historialTickets.forEachIndexed { index, ticket ->
-            println("Ticket #${index + 1} | Box: ${ticket.tipoBox} | Código: ${ticket.codigo} | Tiempo: ${ticket.tiempoMinutos} min | Monto: \$${ticket.montoPagado}")
+            val detalleCirugia = if (ticket.tipoBox == TipoBox.Urgencia) {
+                if (ticket.conCirugia) " (con cirugía)" else " (sin cirugía)"
+            } else ""
+            println("Ticket #${index + 1} | Box: ${ticket.tipoBox}$detalleCirugia | Código: ${ticket.codigo} | Tiempo: ${ticket.tiempoMinutos} min | Monto: $${"%.0f".format(ticket.montoPagado)}")
         }
 
         val totalRecaudado = historialTickets.sumOf { it.montoPagado }
@@ -115,9 +128,9 @@ class SistemaSaludTotal {
         val boxesDisponibles = boxes.count { it.estado is EstadoBox.Libre }
 
         println("-----------------------------------")
-        println("Total recaudado: \$$totalRecaudado")
+        println("Total recaudado: $${"%.0f".format(totalRecaudado)}")
         println("Cantidad de boxes atendidos: $boxesAtendidos")
-        println("Ingreso promedio: \$$ingresoPromedio")
+        println("Ingreso promedio: $${"%.0f".format(ingresoPromedio)}")
         println("Tipo de box que más ingresos generó: $tipoBoxMasIngresos")
         println("Boxes disponibles al cierre: $boxesDisponibles")
     }
